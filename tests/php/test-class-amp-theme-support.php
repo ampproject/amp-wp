@@ -1217,6 +1217,26 @@ class Test_AMP_Theme_Support extends TestCase {
 	}
 
 	/**
+	 * Test filter_admin_bar_style_loader_tag when admin-bar style is deregistered.
+	 *
+	 * @covers \AMP_Theme_Support::filter_admin_bar_style_loader_tag()
+	 * @covers \AMP_Theme_Support::filter_customize_preview_style_loader_tag()
+	 * @covers \AMP_Theme_Support::filter_admin_bar_script_loader_tag()
+	 */
+	public function test_filter_loader_tags_when_handles_deregistered() {
+		wp_deregister_style( 'admin-bar' );
+		wp_deregister_style( 'customize-preview' );
+		wp_deregister_script( 'admin-bar' );
+
+		$style_tag = '<link rel="stylesheet" id="dashicons-css" href="https://example.com/wp-includes/css/dashicons.css?ver=5.3.2" media="all" />'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet
+		$this->assertEquals( $style_tag, AMP_Theme_Support::filter_admin_bar_style_loader_tag( $style_tag, 'dashicons' ) );
+		$this->assertEquals( $style_tag, AMP_Theme_Support::filter_customize_preview_style_loader_tag( $style_tag, 'dashicons' ) );
+
+		$script_tag = '<script src="https://example.com/example.js"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
+		$this->assertEquals( $script_tag, AMP_Theme_Support::filter_admin_bar_script_loader_tag( $script_tag, 'example' ) );
+	}
+
+	/**
 	 * Get data to test AMP_Theme_Support::filter_admin_bar_script_loader_tag().
 	 *
 	 * @return array
